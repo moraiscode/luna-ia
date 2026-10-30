@@ -1,0 +1,23 @@
+# Luna (backend) — execução local ou num host com Docker
+#
+# Uso:
+#   cp .env.example .env   # e preencha GEMINI_API_KEY
+#   docker compose up -d --build
+#
+# O nginx que serve a intranet faz o proxy de /api/chat -> este serviço.
+services:
+  luna:
+    build: .
+    image: ${LUNA_IMAGE:-luna-cfn:latest}
+    container_name: luna
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8080"
+    ports:
+      # Expõe na rede interna; restrinja no firewall apenas ao IP do nginx da
+      # Em produção, restrinja no firewall apenas ao IP do servidor nginx. NUNCA exponha à internet.
+      - "8080:8080"
+    # healthcheck herdado da imagem (Dockerfile)

@@ -1,0 +1,60 @@
+# ============================================================================
+# Pipeline OPCIONAL do BACKEND da Luna (build da imagem + deploy num host Docker)
+# ----------------------------------------------------------------------------
+# NÃO é carregado automaticamente. Para ativar, inclua no seu .gitlab-ci.yml:
+#
+#   include:
+#     - local: ci-luna.yml
+#
+#   stages: [build, deploy, luna-build, luna-deploy]
+#
+# Requisitos:
+#   - Um runner com Docker (ajuste as tags abaixo).
+#   - Variáveis CI (Settings > CI/CD > Variables), protegidas/mascaradas:
+#       LUNA_SSH_HOST   -> host onde o container roda
+#       LUNA_SSH_USER   -> usuário ssh do host
+#       SSH_PRIVATE_KEY -> chave privada (tipo File) para o deploy
+#   - Configurar o proxy reverso no nginx (ver nginx-luna.snippet.conf).
+# ============================================================================
+
+.luna_rules: &luna_rules
+  - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    when: never
+  - if: '$CI_COMMIT_BRANCH == "main" || $CI_COMMIT_BRANCH == "homologacao"'
+
+luna:build:
+  stage: luna-build
+  tags: [docker]                     # ajuste para a tag do runner com Docker
+  rules: *luna_rules
+  script:
+    - docker login -u "$CI_REGISTRY_USER" -p "$CI_REGISTRY_PASSWORD" "$CI_REGISTRY"
+    - IMG_SHA="$CI_REGISTRY_IMAGE/luna:$CI_COMMIT_SHORT_SHA"
+    - docker build -t "$IMG_SHA" -t "$CI_REGISTRY_IMAGE/luna:latest" luna/
+    - docker push "$IMG_SHA"
+    - docker push "$CI_REGISTRY_IMAGE/luna:latest"
+    - echo "Imagem publicada: $IMG_SHA"
+
+luna:deploy:
+  stage: luna-deploy
+  tags: [docker]
+  rules: *luna_rules
+  needs: ["luna:build"]
+  environment:
+    name: luna-$CI_COMMIT_BRANCH
+  script:
+    - command -v ssh-agent >/dev/null || (apk add --no-cache openssh-client)
+    - eval "$(ssh-agent -s)"
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && ssh-keyscan -H "$LUNA_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+    - |
+      ssh "$LUNA_SSH_USER@$LUNA_SSH_HOST" bash -s <<EOF
+      set -e
+      echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
+      docker pull "$CI_REGISTRY_IMAGE/luna:$CI_COMMIT_SHORT_SHA"
+      docker rm -f luna || true
+      docker run -d --name luna --restart unless-stopped \
+        --env-file /etc/luna/luna.env \
+        -p 8080:8080 "$CI_REGISTRY_IMAGE/luna:$CI_COMMIT_SHORT_SHA"
+      docker image prune -f
+      EOF
+    - echo "Luna publicada em $CI_COMMIT_BRANCH"

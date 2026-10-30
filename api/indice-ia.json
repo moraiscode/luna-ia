@@ -1,0 +1,11 @@
+{
+  "gerado_por": "gerar-indice.py",
+  "servicos": [
+    {
+      "nome": "Portal de Serviços",
+      "descricao": "Acesso aos serviços e sistemas principais.",
+      "tags": ["portal", "servicos"],
+      "url": "https://exemplo.org.br/"
+    }
+  ]
+}

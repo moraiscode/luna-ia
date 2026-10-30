@@ -1,0 +1,25 @@
+[Unit]
+Description=Luna - assistente IA do CFN (backend Node)
+Documentation=file:///opt/luna/DEPLOY.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/luna
+EnvironmentFile=/etc/luna/luna.env
+ExecStart=/usr/bin/node /opt/luna/server.js
+Restart=always
+RestartSec=3
+User=luna
+Group=luna
+
+# Endurecimento
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/luna
+
+[Install]
+WantedBy=multi-user.target

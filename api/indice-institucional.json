@@ -1,0 +1,16 @@
+{
+  "fonte": "https://exemplo.org.br (WordPress REST)",
+  "gerado_por": "gerar-indice-institucional.py",
+  "paginas": {
+    "diretoria": "/diretoria/",
+    "comissoes": "/comissoes/",
+    "conselheiros": "/conselheiros/",
+    "colaboradores": "/colaboradores/",
+    "equipe": "/equipe/"
+  },
+  "diretoria": [],
+  "comissoes": [],
+  "conselheiros": [],
+  "colaboradores": [],
+  "equipe": []
+}

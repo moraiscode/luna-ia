@@ -1,0 +1,13 @@
+.env
+*.log
+luna.log
+start-luna.cmd
+ap/
+.git
+.git*
+Dockerfile
+.dockerignore
+docker-compose*.yml
+DEPLOY.md
+ci-luna.yml
+nginx-luna.snippet.conf

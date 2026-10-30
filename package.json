@@ -1,0 +1,12 @@
+{
+  "name": "luna-cfn",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Luna — mascote/assistente da intranet CFN (Gemini + RAG do catálogo de serviços)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "indice": "python api/gerar-indice.py"
+  },
+  "engines": { "node": ">=18" }
+}
